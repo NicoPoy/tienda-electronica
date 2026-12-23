@@ -84,7 +84,7 @@ export default function App() {
               <Settings2 size={20} strokeWidth={1.8} />
             </button>
             <button className="cart-button" onClick={() => setPanel('cart')} aria-label={`Abrir carrito, ${cartCount} productos`}>
-              <ShoppingBag size={20} strokeWidth={1.8} /><span>{cartCount}</span>
+              <ShoppingBag size={20} strokeWidth={1.8} /><span>{cartCount > 99 ? '99+' : cartCount}</span>
             </button>
           </div>
         </div>
