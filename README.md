@@ -1,0 +1,78 @@
+# Voltio · Tienda de electrónica
+
+Base de una tienda online con React, TypeScript, Vite y FastAPI. El catálogo comienza vacío. No se incluye ninguna base de datos ni contenido de ejemplo.
+
+## Estructura
+
+```text
+front/                 Aplicación React
+  src/domain/          Tipos y lógica del carrito
+  src/services/        Cliente HTTP
+  src/hooks/           Estado de catálogo y carrito
+  src/components/      Interfaz reutilizable
+back/                  API Python
+  app.py               Punto de entrada ASGI
+  store/domain.py      Validación de productos
+  store/repository.py  Contrato y adaptadores de almacenamiento
+  store/service.py     Casos de uso
+  store/api.py         Rutas HTTP y configuración
+  tests/               Pruebas de la API
+```
+
+## Desarrollo local
+
+Requisitos recomendados: Node.js 22 y Python 3.11 o superior.
+
+En una terminal, desde la raíz
+
+```powershell
+cd back
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.\.venv\Scripts\python.exe -m uvicorn app:app --reload --port 8000
+```
+
+En otra terminal, desde la raíz
+
+```powershell
+cd front
+npm ci
+npm run dev
+```
+
+Abrí [la tienda](http://localhost:5173). La documentación interactiva de la API está en [Swagger](http://localhost:8000/docs).
+
+El botón de configuración abre la administración del catálogo. En desarrollo local se puede crear, editar y eliminar productos. Los datos se guardan en `back/data/catalog.json`, excluido de Git. El carrito se guarda en el navegador. No hay pagos ni procesamiento de pedidos todavía.
+
+## Configuración
+
+Las variables se leen del entorno del proceso. Los archivos `.env.example` documentan sus nombres.
+
+| Variable | Uso |
+| --- | --- |
+| `VITE_API_URL` | URL base de la API, sin `/api`. Vacía en desarrollo para usar el proxy de Vite. |
+| `CORS_ORIGINS` | Orígenes permitidos separados por comas. |
+| `ADMIN_TOKEN` | Token requerido para modificar el catálogo cuando está configurado. |
+| `APP_ENV` | Usar `production` fuera de desarrollo. Sin token, la edición queda bloqueada. |
+| `CATALOG_FILE` | Ruta del archivo JSON local, opcional. |
+
+El token se envía desde el panel de administración y se mantiene solo en memoria mientras está abierto.
+
+## Vercel
+
+Importá el mismo repositorio como dos proyectos de Vercel.
+
+1. Frontend: Root Directory `front`, framework Vite. Configurá `VITE_API_URL` con la URL HTTPS del backend.
+2. Backend: Root Directory `back`, framework FastAPI. Configurá `CORS_ORIGINS` con el origen HTTPS del frontend y `APP_ENV=production`.
+
+**Almacenamiento pendiente.** Vercel ejecuta la API como función sin almacenamiento persistente local. Por eso el catálogo publicado comienza vacío y la edición devuelve 503 hasta incorporar un adaptador persistente. El adaptador JSON es exclusivamente local y no está diseñado para escrituras concurrentes entre procesos. Una vez elegida la base de datos, se puede implementar el contrato `ProductRepository` y conectarlo en `create_app`. Configurá también `ADMIN_TOKEN` antes de habilitar la edición en producción.
+
+## Verificación
+
+```powershell
+cd front
+npm test
+npm run build
+cd ../back
+.\.venv\Scripts\python.exe -m pytest
+```
