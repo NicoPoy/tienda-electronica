@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
-  ArrowUp, ArrowRight, Boxes, ChevronDown, PackageOpen, ReceiptText, Search,
+  ArrowUp, Boxes, ChevronDown, PackageOpen, ReceiptText, Search,
   Settings2, ShoppingBag, X, Zap,
 } from 'lucide-react';
 import { AdminPanel } from './components/AdminPanel';
@@ -9,9 +9,11 @@ import { Modal } from './components/Modal';
 import { ProductCard } from './components/ProductCard';
 import { PurchaseHistory } from './components/PurchaseHistory';
 import { BottomNavigation } from './components/BottomNavigation';
+import { HomePage } from './components/HomePage';
 import { formatPrice, type Product } from './domain/product';
 import { useCart } from './hooks/useCart';
 import { useProducts } from './hooks/useProducts';
+import { useStorePage } from './hooks/useStorePage';
 import './styles.css';
 
 type Sort = 'default' | 'price-asc' | 'price-desc' | 'name';
@@ -24,7 +26,7 @@ export default function App() {
   const [sort, setSort] = useState<Sort>('default');
   const [panel, setPanel] = useState<'cart' | 'admin' | 'history' | null>(null);
   const [selected, setSelected] = useState<Product | null>(null);
-  const [activeNav, setActiveNav] = useState<'inicio' | 'catalogo'>('inicio');
+  const { page: activeNav, navigate } = useStorePage();
   const categories = useMemo(() => [...new Set(products.map(p => p.category))].sort(), [products]);
   const visible = useMemo(() => {
     const query = search.trim().toLocaleLowerCase('es');
@@ -38,44 +40,16 @@ export default function App() {
   }, [products, search, category, sort]);
   const cartCount = cart.lines.reduce((sum, line) => sum + line.quantity, 0);
 
-  useEffect(() => {
-    let frame = 0;
-    function updateSection() {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
-        const catalog = document.getElementById('catalogo');
-        const header = document.querySelector('.site-header');
-        if (!catalog || !header) return;
-        const catalogIsVisible = catalog.getBoundingClientRect().top <= header.getBoundingClientRect().bottom + 64;
-        setActiveNav(catalogIsVisible ? 'catalogo' : 'inicio');
-      });
-    }
-    updateSection();
-    window.addEventListener('scroll', updateSection, { passive: true });
-    window.addEventListener('resize', updateSection);
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener('scroll', updateSection);
-      window.removeEventListener('resize', updateSection);
-    };
-  }, []);
-
-  function navigate(target: 'inicio' | 'catalogo') {
-    setActiveNav(target);
-    if (target === 'inicio') {
-      window.scrollTo({ top: 0 });
-    } else {
-      document.getElementById(target)?.scrollIntoView();
-    }
-  }
   function add(product: Product) {
     cart.add(product.id, product.stock);
     setSelected(null);
     setPanel('cart');
   }
-  function changeSearch(value: string) {
-    setSearch(value);
-    if (value) setActiveNav('catalogo');
+  function browse(selectedCategory = '') {
+    setSearch('');
+    setCategory(selectedCategory);
+    setSort('default');
+    navigate('catalogo');
   }
 
   return (
@@ -95,10 +69,11 @@ export default function App() {
           <form className="search-box" role="search" onSubmit={event => {
             event.preventDefault();
             if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+            if (activeNav === 'inicio') setCategory('');
             navigate('catalogo');
           }}>
             <input type="search" aria-label="Buscar productos" placeholder="Buscar productos" value={search}
-              onChange={e => changeSearch(e.target.value)} enterKeyHint="search" />
+              onChange={e => setSearch(e.target.value)} enterKeyHint="search" />
             {search && <button type="button" className="search-clear" aria-label="Borrar búsqueda"
               onClick={() => setSearch('')}><X size={18} /></button>}
             <button type="submit" className="search-submit" aria-label="Buscar"><Search size={21} strokeWidth={1.8} /></button>
@@ -114,29 +89,16 @@ export default function App() {
         </div>
       </header>
 
-      <main className="shell">
-        <section className="hero" id="inicio">
-          <div className="hero-art" aria-hidden="true">
-            <div className="art-grid" />
-            <div className="orbit orbit-one" /><div className="orbit orbit-two" />
-            <div className="orbit orbit-three" /><div className="orbit orbit-four" />
-            <div className="orbit orbit-five" /><div className="orbit orbit-six" />
-            <div className="art-mark"><Zap fill="currentColor" strokeWidth={1.5} /></div>
-            <span className="art-point point-one" /><span className="art-point point-two" />
-          </div>
-          <div className="hero-copy">
-            <h1>Electrónica,<br /><span>a tu alcance.</span></h1>
-            <p>Explorá nuestro catálogo de tecnología para tu día a día.</p>
-            <button className="hero-button" onClick={() => navigate('catalogo')}>
-              Ver catálogo <ArrowRight size={19} />
-            </button>
-          </div>
-        </section>
-
+      <main className="shell" id="main-content" tabIndex={-1}>
+        {activeNav === 'inicio' ? (
+          <HomePage products={products} categories={categories} cartCount={cartCount}
+            onBrowse={browse} onHistory={() => setPanel('history')} onCart={() => setPanel('cart')}
+            onProduct={setSelected} onAdd={add} />
+        ) : (
         <section className="catalog" id="catalogo">
           <div className="catalog-heading">
             <div>
-              <h2>Catálogo</h2>
+              <h1>Catálogo</h1>
               {!loading && !error && products.length > 0 && (
                 <p className="catalog-count">{visible.length} {visible.length === 1 ? 'producto' : 'productos'}</p>
               )}
@@ -183,12 +145,13 @@ export default function App() {
             </div>
           )}
         </section>
+        )}
       </main>
       <footer className="site-footer shell">
         <span>Tienda de electrónica</span>
         <div className="footer-actions">
           <button onClick={() => setPanel('admin')}><Settings2 size={15} /> Administración</button>
-          <button aria-label="Volver arriba" title="Volver arriba" onClick={() => navigate('inicio')}><ArrowUp size={18} /></button>
+          <button aria-label="Volver arriba" title="Volver arriba" onClick={() => window.scrollTo({ top: 0 })}><ArrowUp size={18} /></button>
         </div>
       </footer>
       <BottomNavigation activeSection={activeNav} cartCount={cartCount}
