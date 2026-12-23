@@ -9,6 +9,7 @@ import { Modal } from './components/Modal';
 import { ProductCard } from './components/ProductCard';
 import { PurchaseHistory } from './components/PurchaseHistory';
 import { BottomNavigation } from './components/BottomNavigation';
+import { BottomNavigationContext } from './components/BottomNavigationContext';
 import { HomePage } from './components/HomePage';
 import { formatPrice, type Product } from './domain/product';
 import { useCart } from './hooks/useCart';
@@ -26,7 +27,7 @@ export default function App() {
   const [sort, setSort] = useState<Sort>('default');
   const [panel, setPanel] = useState<'cart' | 'admin' | 'history' | null>(null);
   const [selected, setSelected] = useState<Product | null>(null);
-  const { page: activeNav, navigate } = useStorePage();
+  const { page: activeNav, navigate: navigatePage } = useStorePage();
   const categories = useMemo(() => [...new Set(products.map(p => p.category))].sort(), [products]);
   const visible = useMemo(() => {
     const query = search.trim().toLocaleLowerCase('es');
@@ -39,6 +40,22 @@ export default function App() {
     return result;
   }, [products, search, category, sort]);
   const cartCount = cart.lines.reduce((sum, line) => sum + line.quantity, 0);
+
+  function navigate(target: 'inicio' | 'catalogo') {
+    setPanel(null);
+    setSelected(null);
+    navigatePage(target);
+  }
+
+  function openPanel(target: 'cart' | 'history') {
+    setSelected(null);
+    setPanel(target);
+  }
+
+  const bottomNavigation = (
+    <BottomNavigation activeSection={panel ?? (selected ? 'product' : activeNav)} cartCount={cartCount}
+      onNavigate={navigate} onHistory={() => openPanel('history')} onCart={() => openPanel('cart')} />
+  );
 
   function add(product: Product) {
     cart.add(product.id, product.stock);
@@ -53,7 +70,7 @@ export default function App() {
   }
 
   return (
-    <>
+    <BottomNavigationContext.Provider value={bottomNavigation}>
       <header className="site-header">
         <div className="header-inner shell">
           <a className="brand" href="#inicio" onClick={e => { e.preventDefault(); navigate('inicio'); }} aria-label="Tienda de electrónica, inicio">
@@ -154,8 +171,7 @@ export default function App() {
           <button aria-label="Volver arriba" title="Volver arriba" onClick={() => window.scrollTo({ top: 0 })}><ArrowUp size={18} /></button>
         </div>
       </footer>
-      <BottomNavigation activeSection={activeNav} cartCount={cartCount}
-        onNavigate={navigate} onHistory={() => setPanel('history')} onCart={() => setPanel('cart')} />
+      {activeNav !== 'inicio' && !panel && !selected && bottomNavigation}
       {panel === 'admin' && <AdminPanel products={products} onClose={() => setPanel(null)} onChanged={reload} />}
       {panel === 'history' && <PurchaseHistory onClose={() => setPanel(null)} />}
       {panel === 'cart' && <CartDrawer lines={cart.lines} products={products} onClose={() => setPanel(null)}
@@ -170,6 +186,6 @@ export default function App() {
           <ShoppingBag size={18} /> Agregar al carrito
         </button>
       </Modal>}
-    </>
+    </BottomNavigationContext.Provider>
   );
 }

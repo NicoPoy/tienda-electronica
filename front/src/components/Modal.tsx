@@ -1,5 +1,6 @@
-import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { useContext, useEffect, useId, useRef, type ReactNode } from 'react';
 import { X } from 'lucide-react';
+import { BottomNavigationContext } from './BottomNavigationContext';
 
 interface ModalProps {
   title: string;
@@ -11,6 +12,7 @@ interface ModalProps {
 export function Modal({ title, children, onClose, drawer = false }: ModalProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const headingId = useId();
+  const bottomNavigation = useContext(BottomNavigationContext);
   useEffect(() => {
     const dialog = ref.current;
     dialog?.showModal();
@@ -27,6 +29,7 @@ export function Modal({ title, children, onClose, drawer = false }: ModalProps) 
         </div>
         {children}
       </div>
+      {bottomNavigation}
     </dialog>
   );
 }
