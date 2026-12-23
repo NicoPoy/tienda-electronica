@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowUp, ArrowRight, Boxes, ChevronDown, PackageOpen, ReceiptText, Search,
   Settings2, ShoppingBag, X, Zap,
@@ -8,6 +8,7 @@ import { CartDrawer } from './components/CartDrawer';
 import { Modal } from './components/Modal';
 import { ProductCard } from './components/ProductCard';
 import { PurchaseHistory } from './components/PurchaseHistory';
+import { BottomNavigation } from './components/BottomNavigation';
 import { formatPrice, type Product } from './domain/product';
 import { useCart } from './hooks/useCart';
 import { useProducts } from './hooks/useProducts';
@@ -36,6 +37,28 @@ export default function App() {
     return result;
   }, [products, search, category, sort]);
   const cartCount = cart.lines.reduce((sum, line) => sum + line.quantity, 0);
+
+  useEffect(() => {
+    let frame = 0;
+    function updateSection() {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const catalog = document.getElementById('catalogo');
+        const header = document.querySelector('.site-header');
+        if (!catalog || !header) return;
+        const catalogIsVisible = catalog.getBoundingClientRect().top <= header.getBoundingClientRect().bottom + 64;
+        setActiveNav(catalogIsVisible ? 'catalogo' : 'inicio');
+      });
+    }
+    updateSection();
+    window.addEventListener('scroll', updateSection, { passive: true });
+    window.addEventListener('resize', updateSection);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', updateSection);
+      window.removeEventListener('resize', updateSection);
+    };
+  }, []);
 
   function navigate(target: 'inicio' | 'catalogo') {
     setActiveNav(target);
@@ -118,9 +141,6 @@ export default function App() {
                 <p className="catalog-count">{visible.length} {visible.length === 1 ? 'producto' : 'productos'}</p>
               )}
             </div>
-            <button className="history-button mobile-history" onClick={() => setPanel('history')}>
-              <ReceiptText size={18} /> Mis compras
-            </button>
           </div>
           <div className="catalog-toolbar">
             <div className="filter-controls">
@@ -171,6 +191,8 @@ export default function App() {
           <button aria-label="Volver arriba" title="Volver arriba" onClick={() => navigate('inicio')}><ArrowUp size={18} /></button>
         </div>
       </footer>
+      <BottomNavigation activeSection={activeNav} cartCount={cartCount}
+        onNavigate={navigate} onHistory={() => setPanel('history')} onCart={() => setPanel('cart')} />
       {panel === 'admin' && <AdminPanel products={products} onClose={() => setPanel(null)} onChanged={reload} />}
       {panel === 'history' && <PurchaseHistory onClose={() => setPanel(null)} />}
       {panel === 'cart' && <CartDrawer lines={cart.lines} products={products} onClose={() => setPanel(null)}
