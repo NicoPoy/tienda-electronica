@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import {
   ArrowDown, ArrowRight, Boxes, ChevronDown, LayoutGrid, PackageOpen, Search,
-  Settings2, ShoppingBag, SlidersHorizontal, Zap,
+  Settings2, ShoppingBag, SlidersHorizontal, X, Zap,
 } from 'lucide-react';
 import { AdminPanel } from './components/AdminPanel';
 import { CartDrawer } from './components/CartDrawer';
@@ -38,7 +38,11 @@ export default function App() {
 
   function navigate(target: 'inicio' | 'catalogo') {
     setActiveNav(target);
-    document.getElementById(target)?.scrollIntoView({ behavior: 'smooth' });
+    if (target === 'inicio') {
+      window.scrollTo({ top: 0 });
+    } else {
+      document.getElementById(target)?.scrollIntoView();
+    }
   }
   function add(product: Product) {
     cart.add(product.id, product.stock);
@@ -54,9 +58,9 @@ export default function App() {
     <>
       <header className="site-header">
         <div className="header-inner shell">
-          <a className="brand" href="#inicio" onClick={e => { e.preventDefault(); navigate('inicio'); }} aria-label="Voltio, inicio">
+          <a className="brand" href="#inicio" onClick={e => { e.preventDefault(); navigate('inicio'); }} aria-label="Tienda de electrónica, inicio">
             <span className="brand-mark"><Zap size={23} fill="currentColor" strokeWidth={2} /></span>
-            <span>Voltio<span className="brand-dot">.</span></span>
+            <span>Electrónica</span>
           </a>
           <nav className="main-nav" aria-label="Navegación principal">
             <a href="#inicio" className={activeNav === 'inicio' ? 'active' : ''}
@@ -64,14 +68,18 @@ export default function App() {
             <a href="#catalogo" className={activeNav === 'catalogo' ? 'active' : ''}
               onClick={e => { e.preventDefault(); navigate('catalogo'); }}>Catálogo</a>
           </nav>
+          <form className="search-box" role="search" onSubmit={event => {
+            event.preventDefault();
+            if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
+            navigate('catalogo');
+          }}>
+            <input type="search" aria-label="Buscar productos" placeholder="Buscar productos" value={search}
+              onChange={e => changeSearch(e.target.value)} enterKeyHint="search" />
+            {search && <button type="button" className="search-clear" aria-label="Borrar búsqueda"
+              onClick={() => setSearch('')}><X size={18} /></button>}
+            <button type="submit" className="search-submit" aria-label="Buscar"><Search size={21} strokeWidth={1.8} /></button>
+          </form>
           <div className="header-actions">
-            <label className="search-box">
-              <Search size={19} strokeWidth={1.8} />
-              <input aria-label="Buscar productos" placeholder="Buscar productos" value={search}
-                onFocus={() => setActiveNav('catalogo')}
-                onChange={e => changeSearch(e.target.value)}
-                onKeyDown={e => { if (e.key === 'Enter') navigate('catalogo'); }} />
-            </label>
             <button className="manage-button" aria-label="Administración" title="Administración" onClick={() => setPanel('admin')}>
               <Settings2 size={20} strokeWidth={1.8} />
             </button>
@@ -93,7 +101,6 @@ export default function App() {
             <span className="art-point point-one" /><span className="art-point point-two" />
           </div>
           <div className="hero-copy">
-            <span className="eyebrow"><span /> TIENDA DE ELECTRÓNICA</span>
             <h1>Electrónica,<br /> a tu alcance.</h1>
             <p>Explorá nuestro catálogo de tecnología para tu día a día.</p>
             <button className="hero-button" onClick={() => navigate('catalogo')}>
@@ -105,9 +112,7 @@ export default function App() {
         <section className="catalog" id="catalogo">
           <div className="catalog-heading">
             <div>
-              <div className="section-kicker"><span className="kicker-line" /> TIENDA</div>
               <h2>Catálogo</h2>
-              <p>Todos los productos disponibles en la tienda.</p>
             </div>
             <span className="count-badge"><LayoutGrid size={15} /> {visible.length} {visible.length === 1 ? 'producto' : 'productos'}</span>
           </div>
@@ -117,14 +122,14 @@ export default function App() {
               <label className="select-wrap">
                 <span className="sr-only">Categoría</span>
                 <select value={category} onChange={e => setCategory(e.target.value)}>
-                  <option value="">Todas las categorías</option>
+                  <option value="">Categorías</option>
                   {categories.map(c => <option key={c} value={c}>{c}</option>)}
                 </select><ChevronDown size={16} />
               </label>
               <label className="select-wrap">
                 <span className="sr-only">Ordenar productos</span>
                 <select value={sort} onChange={e => setSort(e.target.value as Sort)}>
-                  <option value="default">Orden predeterminado</option>
+                  <option value="default">Ordenar por</option>
                   <option value="price-asc">Menor precio</option>
                   <option value="price-desc">Mayor precio</option>
                   <option value="name">Nombre A–Z</option>
@@ -157,7 +162,7 @@ export default function App() {
         </section>
       </main>
       <footer className="site-footer shell">
-        <span>Voltio<span className="brand-dot">.</span> <span className="footer-divider">/</span> Tienda de electrónica</span>
+        <span>Tienda de electrónica</span>
         <button onClick={() => navigate('inicio')}>Volver arriba <ArrowDown className="up-arrow" size={15} /></button>
       </footer>
       {panel === 'admin' && <AdminPanel products={products} onClose={() => setPanel(null)} onChanged={reload} />}

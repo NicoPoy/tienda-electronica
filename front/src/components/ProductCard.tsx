@@ -21,7 +21,9 @@ export function ProductCard({ product, onOpen, onAdd }: Props) {
         <div className="product-bottom">
           <strong>{formatPrice(product.price)}</strong>
           <button className="small-add" disabled={!product.stock} onClick={() => onAdd(product)}
-            aria-label={`Agregar ${product.name} al carrito`}><Plus size={19} /></button>
+            aria-label={`Agregar ${product.name} al carrito`}>
+            <Plus size={19} /><span>Agregar</span>
+          </button>
         </div>
         {!product.stock && <span className="muted">Sin stock</span>}
       </div>

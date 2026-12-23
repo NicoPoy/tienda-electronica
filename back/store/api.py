@@ -12,7 +12,7 @@ from .service import ProductNotFound, ProductService
 
 
 def create_app(repository: ProductRepository | None = None) -> FastAPI:
-    app = FastAPI(title="Voltio API", version="0.1.0")
+    app = FastAPI(title="API de tienda de electrónica", version="0.1.0")
     if repository is None:
         if os.getenv("VERCEL"):
             repository = InMemoryProductRepository()

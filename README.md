@@ -1,4 +1,4 @@
-# Voltio · Tienda de electrónica
+# Tienda de electrónica
 
 Base de una tienda online con React, TypeScript, Vite y FastAPI. El catálogo comienza vacío. No se incluye ninguna base de datos ni contenido de ejemplo.
 
@@ -43,6 +43,10 @@ npm run dev
 Abrí [la tienda](http://localhost:5173). La documentación interactiva de la API está en [Swagger](http://localhost:8000/docs).
 
 El botón de configuración abre la administración del catálogo. En desarrollo local se puede crear, editar y eliminar productos. Los datos se guardan en `back/data/catalog.json`, excluido de Git. El carrito se guarda en el navegador. No hay pagos ni procesamiento de pedidos todavía.
+
+## Diseño adaptable
+
+La interfaz sigue un enfoque mobile first. Al incorporar pantallas o componentes, verificá primero los tamaños de teléfono de 320, 360 y 390 px, después tabletas y escritorio. Los controles táctiles principales deben tener al menos 44 px, y el catálogo, los formularios y el carrito deben permitir su uso sin desplazamiento horizontal.
 
 ## Configuración
 

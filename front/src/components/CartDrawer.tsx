@@ -39,10 +39,12 @@ export function CartDrawer({ lines, products, onClose, onUpdate, onClear }: Prop
               </div>
             ))}
           </div>
-          <div className="cart-total"><span>Subtotal disponible</span><strong>{formatPrice(total)}</strong></div>
-          <div className="button-row">
-            <button className="secondary-button" onClick={onClear}>Vaciar carrito</button>
-            <button className="primary-button" onClick={onClose}>Seguir explorando</button>
+          <div className="cart-summary">
+            <div className="cart-total"><span>Subtotal disponible</span><strong>{formatPrice(total)}</strong></div>
+            <div className="button-row">
+              <button className="secondary-button" onClick={onClear}>Vaciar carrito</button>
+              <button className="primary-button" onClick={onClose}>Seguir explorando</button>
+            </div>
           </div>
         </>
       )}

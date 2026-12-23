@@ -1,1 +1,1 @@
-"""Voltio store backend."""
+"""Electronics store backend."""

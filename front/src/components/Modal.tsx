@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { X } from 'lucide-react';
 
 interface ModalProps {
@@ -10,18 +10,19 @@ interface ModalProps {
 
 export function Modal({ title, children, onClose, drawer = false }: ModalProps) {
   const ref = useRef<HTMLDialogElement>(null);
+  const headingId = useId();
   useEffect(() => {
     const dialog = ref.current;
     dialog?.showModal();
     return () => { if (dialog?.open) dialog.close(); };
   }, []);
   return (
-    <dialog ref={ref} className={drawer ? 'modal drawer' : 'modal'}
+    <dialog ref={ref} className={drawer ? 'modal drawer' : 'modal'} aria-labelledby={headingId}
       onCancel={onClose}
       onClick={event => { if (event.target === event.currentTarget) onClose(); }}>
       <div className="modal-content">
         <div className="modal-heading">
-          <h2>{title}</h2>
+          <h2 id={headingId}>{title}</h2>
           <button className="icon-button" aria-label="Cerrar" onClick={onClose}><X size={20} /></button>
         </div>
         {children}
