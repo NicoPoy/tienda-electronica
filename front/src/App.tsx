@@ -101,7 +101,7 @@ export default function App() {
             <span className="art-point point-one" /><span className="art-point point-two" />
           </div>
           <div className="hero-copy">
-            <h1>Electrónica,<br /> a tu alcance.</h1>
+            <h1>Electrónica,<br /><span>a tu alcance.</span></h1>
             <p>Explorá nuestro catálogo de tecnología para tu día a día.</p>
             <button className="hero-button" onClick={() => navigate('catalogo')}>
               Ver catálogo <ArrowRight size={19} />
