@@ -46,7 +46,9 @@ El botón de configuración abre la administración del catálogo. En desarrollo
 
 El acceso «Mis compras» consulta el historial ingresando un DNI de 7 u 8 números, con o sin puntos. Cualquier persona que conozca ese DNI puede ver las compras asociadas. El historial muestra referencia, fecha, productos, cantidades, precios y total. El DNI se envía en el cuerpo de una solicitud POST y la respuesta usa `Cache-Control: no-store`.
 
-Desde administración se pueden registrar compras confirmadas para un DNI. Se guardan los nombres y precios del momento en `back/data/orders.json`, excluido de Git. Este registro es manual y no modifica el stock. La integración del checkout con WhatsApp y el login administrativo con sesiones quedan pendientes. La administración actual utiliza el token configurado. En Vercel el historial y el registro de compras devuelven 503 hasta conectar almacenamiento persistente.
+Desde administración se pueden registrar compras confirmadas para un DNI. Se guardan los nombres y precios del momento en `back/data/orders.json`, excluido de Git. Este registro es manual y no modifica el stock. La integración del checkout con WhatsApp queda pendiente. En Vercel el historial y el registro de compras devuelven 503 hasta conectar almacenamiento persistente.
+
+El acceso administrativo de demostración usa usuario `admin` y contraseña `admin` en desarrollo local. El formulario verifica las credenciales contra la API y cada operación de escritura vuelve a validarlas con HTTP Basic. El acceso se mantiene en memoria mientras el panel está abierto y se elimina al cerrarlo o cerrar sesión. Para un entorno publicado se pueden configurar `ADMIN_USERNAME` y `ADMIN_PASSWORD`. El uso de `admin/admin` fuera de desarrollo requiere `DEMO_ADMIN_ENABLED=true`. Las conexiones publicadas deben usar HTTPS.
 
 ## Diseño adaptable
 
@@ -61,11 +63,14 @@ Las variables se leen del entorno del proceso. Los archivos `.env.example` docum
 | `VITE_API_URL` | URL base de la API, sin `/api`. Vacía en desarrollo para usar el proxy de Vite. |
 | `CORS_ORIGINS` | Orígenes permitidos separados por comas. |
 | `ADMIN_TOKEN` | Token requerido para modificar el catálogo cuando está configurado. |
+| `ADMIN_USERNAME` | Usuario administrativo, por defecto admin. |
+| `ADMIN_PASSWORD` | Contraseña administrativa. En desarrollo local se usa admin si está vacía. |
+| `DEMO_ADMIN_ENABLED` | Permite admin/admin en entornos publicados al establecer true. |
 | `APP_ENV` | Usar `production` fuera de desarrollo. Sin token, la edición queda bloqueada. |
 | `CATALOG_FILE` | Ruta del archivo JSON local, opcional. |
 | `ORDERS_FILE` | Ruta del archivo JSON local de pedidos, opcional. |
 
-El token se envía desde el panel de administración y se mantiene solo en memoria mientras está abierto.
+El token anterior sigue siendo compatible para integraciones de la API. El panel utiliza el acceso con usuario y contraseña.
 
 ## Vercel
 

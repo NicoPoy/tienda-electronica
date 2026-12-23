@@ -1,4 +1,3 @@
-import hmac
 import os
 from pathlib import Path
 
@@ -10,6 +9,7 @@ from .domain import Product, ProductInput
 from .repository import InMemoryProductRepository, JsonProductRepository, ProductRepository
 from .service import ProductNotFound, ProductService
 from .orders import HistoryQuery, JsonOrderRepository, OrderInput, OrderRepository, OrderService, OrderSummary
+from .auth import verify_admin
 
 
 def create_app(
@@ -38,14 +38,15 @@ def create_app(
     )
 
     def require_admin(authorization: str | None = Header(default=None)) -> None:
+        verify_admin(authorization)
         if ephemeral_deployment:
             raise HTTPException(status_code=503, detail="La edición requiere almacenamiento persistente en Vercel.")
-        token = os.getenv("ADMIN_TOKEN", "")
-        if token:
-            if not authorization or not hmac.compare_digest(authorization, f"Bearer {token}"):
-                raise HTTPException(status_code=401, detail="Credencial de administración inválida.")
-        elif os.getenv("VERCEL") or os.getenv("APP_ENV", "development") != "development":
-            raise HTTPException(status_code=503, detail="Administración no configurada.")
+
+    @app.post("/api/auth/login")
+    def login(response: Response, authorization: str | None = Header(default=None)):
+        username = verify_admin(authorization)
+        response.headers["Cache-Control"] = "no-store"
+        return {"username": username}
 
     @app.exception_handler(ProductNotFound)
     async def product_not_found(_request, _error):

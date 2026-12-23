@@ -4,6 +4,7 @@ import { formatPrice, type Product, type ProductInput } from '../domain/product'
 import { productsApi } from '../services/products';
 import { Modal } from './Modal';
 import { RecordPurchase } from './RecordPurchase';
+import { loginAdmin } from '../services/auth';
 
 const emptyForm = (): ProductInput => ({
   name: '', category: '', description: '', price: 0, stock: 0, image_url: null,
@@ -17,10 +18,46 @@ interface Props {
 
 export function AdminPanel({ products, onClose, onChanged }: Props) {
   const [token, setToken] = useState('');
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
   const [form, setForm] = useState<ProductInput | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+
+  async function login(event: FormEvent) {
+    event.preventDefault();
+    setBusy(true);
+    setError('');
+    try {
+      setToken(await loginAdmin(username, password));
+      setPassword('');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'No se pudo iniciar sesión.');
+    } finally { setBusy(false); }
+  }
+
+  if (!token) {
+    return (
+      <Modal title="Acceso administrador" onClose={onClose}>
+        <form onSubmit={login}>
+          <p className="modal-description">Ingresá tus credenciales para administrar la tienda.</p>
+          <label className="field">Usuario
+            <input required autoComplete="username" autoCapitalize="none" spellCheck={false}
+              value={username} onChange={event => setUsername(event.target.value)} disabled={busy} />
+          </label>
+          <label className="field">Contraseña
+            <input required type="password" autoComplete="current-password"
+              value={password} onChange={event => setPassword(event.target.value)} disabled={busy} />
+          </label>
+          <button type="submit" className="primary-button" disabled={busy}>
+            {busy ? 'Ingresando…' : 'Ingresar'}
+          </button>
+          {error && <p className="error-message" role="alert">{error}</p>}
+        </form>
+      </Modal>
+    );
+  }
 
   function startNew() {
     setEditing(null); setForm(emptyForm()); setError('');
@@ -53,10 +90,9 @@ export function AdminPanel({ products, onClose, onChanged }: Props) {
   return (
     <Modal title="Administración" onClose={onClose}>
       <p className="modal-description">Gestioná el catálogo de la tienda.</p>
-      <label className="field">Token de administración
-        <input type="password" value={token} onChange={e => setToken(e.target.value)}
-          autoComplete="off" placeholder="Si está configurado" />
-      </label>
+      <button className="secondary-button" disabled={busy} onClick={() => {
+        setToken(''); setForm(null); setEditing(null); setError('');
+      }}>Cerrar sesión</button>
       {error && <p className="error-message" role="alert">{error}</p>}
       {form ? (
         <form className="product-form" onSubmit={save}>

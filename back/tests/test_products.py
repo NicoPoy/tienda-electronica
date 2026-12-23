@@ -10,6 +10,7 @@ def test_catalog_crud_and_validation(tmp_path, monkeypatch):
     monkeypatch.delenv("ADMIN_TOKEN", raising=False)
     path = tmp_path / "catalog.json"
     client = TestClient(create_app(JsonProductRepository(path)))
+    client.headers["Authorization"] = "Basic YWRtaW46YWRtaW4="
     assert client.get("/api/products").json() == []
     data = {"name": "Producto de prueba", "category": "Pruebas", "price": 10, "stock": 2}
     assert client.post("/api/products", json={**data, "price": -1}).status_code == 422
