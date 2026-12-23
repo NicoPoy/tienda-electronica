@@ -9,9 +9,13 @@ from fastapi.responses import JSONResponse
 from .domain import Product, ProductInput
 from .repository import InMemoryProductRepository, JsonProductRepository, ProductRepository
 from .service import ProductNotFound, ProductService
+from .orders import HistoryQuery, JsonOrderRepository, OrderInput, OrderRepository, OrderService, OrderSummary
 
 
-def create_app(repository: ProductRepository | None = None) -> FastAPI:
+def create_app(
+    repository: ProductRepository | None = None,
+    order_repository: OrderRepository | None = None,
+) -> FastAPI:
     app = FastAPI(title="API de tienda de electrónica", version="0.1.0")
     if repository is None:
         if os.getenv("VERCEL"):
@@ -20,6 +24,10 @@ def create_app(repository: ProductRepository | None = None) -> FastAPI:
             path = Path(os.getenv("CATALOG_FILE", str(Path(__file__).resolve().parent.parent / "data" / "catalog.json")))
             repository = JsonProductRepository(path)
     service = ProductService(repository)
+    if order_repository is None and not os.getenv("VERCEL"):
+        order_path = Path(os.getenv("ORDERS_FILE", str(Path(__file__).resolve().parent.parent / "data" / "orders.json")))
+        order_repository = JsonOrderRepository(order_path)
+    orders = OrderService(order_repository, service) if order_repository is not None else None
     ephemeral_deployment = bool(os.getenv("VERCEL")) and isinstance(repository, InMemoryProductRepository)
     origins = os.getenv("CORS_ORIGINS", "http://localhost:5173,http://127.0.0.1:5173")
     app.add_middleware(
@@ -67,5 +75,19 @@ def create_app(repository: ProductRepository | None = None) -> FastAPI:
     def delete_product(product_id: str):
         service.delete(product_id)
         return Response(status_code=204)
+
+    @app.post("/api/orders/history", response_model=list[OrderSummary])
+    def order_history(query: HistoryQuery, response: Response):
+        response.headers["Cache-Control"] = "no-store"
+        if orders is None:
+            raise HTTPException(status_code=503, detail="El historial requiere almacenamiento persistente.")
+        return orders.history(query.dni)
+
+    @app.post("/api/orders", response_model=OrderSummary, status_code=201, dependencies=[Depends(require_admin)])
+    def record_order(data: OrderInput, response: Response):
+        response.headers["Cache-Control"] = "no-store"
+        if orders is None:
+            raise HTTPException(status_code=503, detail="Los pedidos requieren almacenamiento persistente.")
+        return orders.record(data)
 
     return app

@@ -3,6 +3,7 @@ import { Pencil, Plus, Trash2 } from 'lucide-react';
 import { formatPrice, type Product, type ProductInput } from '../domain/product';
 import { productsApi } from '../services/products';
 import { Modal } from './Modal';
+import { RecordPurchase } from './RecordPurchase';
 
 const emptyForm = (): ProductInput => ({
   name: '', category: '', description: '', price: 0, stock: 0, image_url: null,
@@ -101,6 +102,7 @@ export function AdminPanel({ products, onClose, onChanged }: Props) {
           ))}
         </div>
       )}
+      {!form && <RecordPurchase products={products} token={token} />}
     </Modal>
   );
 }

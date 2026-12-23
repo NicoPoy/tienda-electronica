@@ -42,7 +42,11 @@ npm run dev
 
 Abrí [la tienda](http://localhost:5173). La documentación interactiva de la API está en [Swagger](http://localhost:8000/docs).
 
-El botón de configuración abre la administración del catálogo. En desarrollo local se puede crear, editar y eliminar productos. Los datos se guardan en `back/data/catalog.json`, excluido de Git. El carrito se guarda en el navegador. No hay pagos ni procesamiento de pedidos todavía.
+El botón de configuración abre la administración del catálogo. En desarrollo local se puede crear, editar y eliminar productos. Los datos se guardan en `back/data/catalog.json`, excluido de Git. El carrito se guarda en el navegador.
+
+El acceso «Mis compras» consulta el historial ingresando un DNI de 7 u 8 números, con o sin puntos. Cualquier persona que conozca ese DNI puede ver las compras asociadas. El historial muestra referencia, fecha, productos, cantidades, precios y total. El DNI se envía en el cuerpo de una solicitud POST y la respuesta usa `Cache-Control: no-store`.
+
+Desde administración se pueden registrar compras confirmadas para un DNI. Se guardan los nombres y precios del momento en `back/data/orders.json`, excluido de Git. Este registro es manual y no modifica el stock. La integración del checkout con WhatsApp y el login administrativo con sesiones quedan pendientes. La administración actual utiliza el token configurado. En Vercel el historial y el registro de compras devuelven 503 hasta conectar almacenamiento persistente.
 
 ## Diseño adaptable
 
@@ -59,6 +63,7 @@ Las variables se leen del entorno del proceso. Los archivos `.env.example` docum
 | `ADMIN_TOKEN` | Token requerido para modificar el catálogo cuando está configurado. |
 | `APP_ENV` | Usar `production` fuera de desarrollo. Sin token, la edición queda bloqueada. |
 | `CATALOG_FILE` | Ruta del archivo JSON local, opcional. |
+| `ORDERS_FILE` | Ruta del archivo JSON local de pedidos, opcional. |
 
 El token se envía desde el panel de administración y se mantiene solo en memoria mientras está abierto.
 

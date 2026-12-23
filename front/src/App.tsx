@@ -7,6 +7,7 @@ import { AdminPanel } from './components/AdminPanel';
 import { CartDrawer } from './components/CartDrawer';
 import { Modal } from './components/Modal';
 import { ProductCard } from './components/ProductCard';
+import { PurchaseHistory } from './components/PurchaseHistory';
 import { formatPrice, type Product } from './domain/product';
 import { useCart } from './hooks/useCart';
 import { useProducts } from './hooks/useProducts';
@@ -20,7 +21,7 @@ export default function App() {
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('');
   const [sort, setSort] = useState<Sort>('default');
-  const [panel, setPanel] = useState<'cart' | 'admin' | null>(null);
+  const [panel, setPanel] = useState<'cart' | 'admin' | 'history' | null>(null);
   const [selected, setSelected] = useState<Product | null>(null);
   const [activeNav, setActiveNav] = useState<'inicio' | 'catalogo'>('inicio');
   const categories = useMemo(() => [...new Set(products.map(p => p.category))].sort(), [products]);
@@ -87,6 +88,7 @@ export default function App() {
               <ShoppingBag size={20} strokeWidth={1.8} /><span>{cartCount > 99 ? '99+' : cartCount}</span>
             </button>
           </div>
+          <button className="history-button" onClick={() => setPanel('history')}>Mis compras</button>
         </div>
       </header>
 
@@ -166,6 +168,7 @@ export default function App() {
         <button onClick={() => navigate('inicio')}>Volver arriba <ArrowDown className="up-arrow" size={15} /></button>
       </footer>
       {panel === 'admin' && <AdminPanel products={products} onClose={() => setPanel(null)} onChanged={reload} />}
+      {panel === 'history' && <PurchaseHistory onClose={() => setPanel(null)} />}
       {panel === 'cart' && <CartDrawer lines={cart.lines} products={products} onClose={() => setPanel(null)}
         onUpdate={cart.update} onClear={cart.clear} />}
       {selected && <Modal title={selected.name} onClose={() => setSelected(null)}>
