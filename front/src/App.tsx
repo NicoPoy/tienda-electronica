@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import {
-  ArrowDown, ArrowRight, Boxes, ChevronDown, LayoutGrid, PackageOpen, Search,
-  Settings2, ShoppingBag, SlidersHorizontal, X, Zap,
+  ArrowUp, ArrowRight, Boxes, ChevronDown, PackageOpen, ReceiptText, Search,
+  Settings2, ShoppingBag, X, Zap,
 } from 'lucide-react';
 import { AdminPanel } from './components/AdminPanel';
 import { CartDrawer } from './components/CartDrawer';
@@ -81,14 +81,13 @@ export default function App() {
             <button type="submit" className="search-submit" aria-label="Buscar"><Search size={21} strokeWidth={1.8} /></button>
           </form>
           <div className="header-actions">
-            <button className="manage-button" aria-label="Administración" title="Administración" onClick={() => setPanel('admin')}>
-              <Settings2 size={20} strokeWidth={1.8} />
+            <button className="history-button desktop-history" onClick={() => setPanel('history')}>
+              <ReceiptText size={18} /> Mis compras
             </button>
             <button className="cart-button" onClick={() => setPanel('cart')} aria-label={`Abrir carrito, ${cartCount} productos`}>
               <ShoppingBag size={20} strokeWidth={1.8} /><span>{cartCount > 99 ? '99+' : cartCount}</span>
             </button>
           </div>
-          <button className="history-button" onClick={() => setPanel('history')}>Mis compras</button>
         </div>
       </header>
 
@@ -115,11 +114,15 @@ export default function App() {
           <div className="catalog-heading">
             <div>
               <h2>Catálogo</h2>
+              {!loading && !error && products.length > 0 && (
+                <p className="catalog-count">{visible.length} {visible.length === 1 ? 'producto' : 'productos'}</p>
+              )}
             </div>
-            <span className="count-badge"><LayoutGrid size={15} /> {visible.length} {visible.length === 1 ? 'producto' : 'productos'}</span>
+            <button className="history-button mobile-history" onClick={() => setPanel('history')}>
+              <ReceiptText size={18} /> Mis compras
+            </button>
           </div>
           <div className="catalog-toolbar">
-            <div className="filter-title"><SlidersHorizontal size={18} /> <span>Filtros</span></div>
             <div className="filter-controls">
               <label className="select-wrap">
                 <span className="sr-only">Categoría</span>
@@ -152,12 +155,10 @@ export default function App() {
           ) : (
             <div className="empty-panel">
               <div className="empty-icon"><PackageOpen size={34} strokeWidth={1.6} /></div>
-              <h3>{products.length ? 'No encontramos resultados' : 'Todavía no hay productos'}</h3>
-              <p>{products.length ? 'Probá con otra búsqueda o cambiá los filtros.' : 'El catálogo está listo para recibir tus productos.'}</p>
-              {products.length ? (
+              <h3>{products.length ? 'No encontramos resultados' : 'Estamos preparando el catálogo'}</h3>
+              <p>{products.length ? 'Probá con otra búsqueda o cambiá los filtros.' : 'Los productos disponibles aparecerán acá.'}</p>
+              {products.length > 0 && (
                 <button className="secondary-button" onClick={() => { setSearch(''); setCategory(''); setSort('default'); }}>Limpiar filtros</button>
-              ) : (
-                <button className="primary-button" onClick={() => setPanel('admin')}>Gestionar catálogo <ArrowRight size={17} /></button>
               )}
             </div>
           )}
@@ -165,7 +166,10 @@ export default function App() {
       </main>
       <footer className="site-footer shell">
         <span>Tienda de electrónica</span>
-        <button onClick={() => navigate('inicio')}>Volver arriba <ArrowDown className="up-arrow" size={15} /></button>
+        <div className="footer-actions">
+          <button onClick={() => setPanel('admin')}><Settings2 size={15} /> Administración</button>
+          <button aria-label="Volver arriba" title="Volver arriba" onClick={() => navigate('inicio')}><ArrowUp size={18} /></button>
+        </div>
       </footer>
       {panel === 'admin' && <AdminPanel products={products} onClose={() => setPanel(null)} onChanged={reload} />}
       {panel === 'history' && <PurchaseHistory onClose={() => setPanel(null)} />}
